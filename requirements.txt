@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+streamlit
+python-dotenv
+pydantic
+openai
+langgraph
+langchain
+mcp
+requests
+pytest
