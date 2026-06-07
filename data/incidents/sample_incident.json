@@ -1,0 +1,9 @@
+{
+  "incident_id": "INC-2026-0001",
+  "application_name": "claims-api",
+  "environment": "test",
+  "summary": "Deployment failed during post-deployment validation",
+  "reported_by": "Platform Engineering",
+  "severity": "High",
+  "timestamp": "2026-06-06T10:15:03Z"
+}

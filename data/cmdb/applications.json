@@ -1,0 +1,65 @@
+{
+  "claims-api": {
+    "application_name": "claims-api",
+    "environment": "test",
+    "platform": "AWS Lambda",
+    "runtime": "Python 3.11",
+    "business_function": "Claims intake and processing API",
+    "dependencies": {
+      "database": "claims-sql-test",
+      "api_endpoints": [
+        "https://claims-api-test.example.com"
+      ],
+      "secrets": [
+        "claims-api-db-password",
+        "claims-api-jwt-secret"
+      ],
+      "network_ports": [
+        443,
+        1521
+      ],
+      "artifact": "claims-api-build-1042.zip",
+      "lambda_layers": [
+        "oracle-client-layer-v12",
+        "jwt-auth-layer-v4"
+      ]
+    },
+    "owners": {
+      "application": "Claims Engineering",
+      "infrastructure": "Platform Engineering",
+      "security": "Cybersecurity"
+    },
+    "risk_notes": [
+      "Database connection string changes per environment",
+      "Lambda layer version must match deployment manifest",
+      "Firewall path to database must allow TCP 1521",
+      "Secrets must exist before deployment validation"
+    ]
+  },
+  "public-website": {
+    "application_name": "public-website",
+    "environment": "test",
+    "platform": "Azure App Service",
+    "runtime": "Node 18 / Angular",
+    "business_function": "Public marketing website",
+    "dependencies": {
+      "api_endpoints": [
+        "https://content-api-test.example.com"
+      ],
+      "network_ports": [
+        443
+      ],
+      "artifact": "public-website-build-2201.zip"
+    },
+    "owners": {
+      "application": "Web Engineering",
+      "infrastructure": "Platform Engineering",
+      "security": "Cybersecurity"
+    },
+    "risk_notes": [
+      "NPM package versions must be restored from approved artifact feed",
+      "Angular build must use correct environment configuration",
+      "Backend content API must be reachable over HTTPS"
+    ]
+  }
+}
