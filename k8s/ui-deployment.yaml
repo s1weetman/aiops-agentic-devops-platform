@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aiops-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aiops-ui
+  template:
+    metadata:
+      labels:
+        app: aiops-ui
+    spec:
+      containers:
+        - name: aiops-ui
+          image: aiops-agentic-devops-platform-ui:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8501
+          env:
+            - name: API_URL
+              value: "http://aiops-backend:8000/analyze-incident"
