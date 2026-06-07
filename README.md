@@ -321,3 +321,42 @@ Public demo deployment
 License
 
 This project is for portfolio, educational, and demonstration purposes.
+
+## Kubernetes Local Deployment
+
+This project includes Kubernetes manifests for deploying the FastAPI backend and Streamlit UI to a local Kubernetes cluster.
+
+Tested with Docker Desktop Kubernetes.
+
+### Build Local Images
+
+```bash
+docker build -t aiops-agentic-devops-platform:local .
+docker build -f Dockerfile.ui -t aiops-agentic-devops-platform-ui:local .
+Apply Kubernetes Manifests
+kubectl apply -f k8s/
+Verify Resources
+kubectl get nodes
+kubectl get deployments
+kubectl get pods
+kubectl get svc
+
+Expected services:
+
+aiops-backend   ClusterIP   8000/TCP
+aiops-ui        NodePort    8501/TCP
+Access the UI
+kubectl port-forward svc/aiops-ui 8501:8501
+
+Open:
+
+http://127.0.0.1:8501
+Access the Backend API
+kubectl port-forward svc/aiops-backend 8000:8000
+
+Open:
+
+http://127.0.0.1:8000/docs
+Clean Up
+kubectl delete -f k8s/
+
