@@ -2,6 +2,20 @@ from app.agents.triage_agent import triage_incident
 from app.agents.log_analysis_agent import analyze_deployment_logs
 from app.agents.infra_discovery_agent import discover_infrastructure
 from app.agents.recommendation_agent import generate_recommendation
+from app.models.workflow_trace import (
+    AgentStepRecord,
+    EvidenceRecord,
+    HandoffRecord,
+    ToolCallRecord,
+    WorkflowTrace,
+)
+
+
+def _trace_to_dict(trace: WorkflowTrace) -> dict:
+    if hasattr(trace, "model_dump"):
+        return trace.model_dump()
+
+    return trace.dict()
 
 
 def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
@@ -11,15 +25,182 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
     Current version uses direct Python orchestration.
     Later version will be upgraded to LangGraph.
     """
+    trace_steps = [
+        AgentStepRecord(
+            agent_name="Intake",
+            status="completed",
+            action_summary="Incident received and prepared for multi-agent analysis.",
+            evidence_found=[
+                EvidenceRecord(
+                    source="incident_summary",
+                    summary="User-provided incident summary captured.",
+                    details=[incident_summary]
+                )
+            ],
+            handoff_to="Triage Agent"
+        )
+    ]
+    handoffs = [
+        HandoffRecord(
+            from_agent="Intake",
+            to_agent="Triage Agent",
+            reason="Incident context is ready for initial classification."
+        )
+    ]
+
     triage = triage_incident(incident_summary)
+    trace_steps.append(
+        AgentStepRecord(
+            agent_name="Triage Agent",
+            status="completed",
+            action_summary=(
+                f"Triage Agent classified issue as {triage['issue_type']} "
+                f"with {triage['priority']} priority."
+            ),
+            decision_summary=(
+                f"Route incident to {triage['next_agent']} based on issue classification."
+            ),
+            handoff_to="Log Analysis Agent"
+        )
+    )
+    handoffs.append(
+        HandoffRecord(
+            from_agent="Triage Agent",
+            to_agent="Log Analysis Agent",
+            reason="Deployment failure classification requires log evidence."
+        )
+    )
+
     log_analysis = analyze_deployment_logs()
+    timeout_evidence = [
+        line for line in log_analysis["evidence"]
+        if "timeout" in line.lower()
+    ]
+    trace_steps.append(
+        AgentStepRecord(
+            agent_name="Log Analysis Agent",
+            status="completed",
+            action_summary=(
+                f"Log Analysis Agent reviewed {log_analysis['log_file']} and "
+                f"identified likely cause: {log_analysis['likely_cause']}."
+            ),
+            tools_called=[
+                ToolCallRecord(
+                    tool_name="find_errors_in_log",
+                    input_summary=f"log_file={log_analysis['log_file']}",
+                    output_summary=f"Found {len(log_analysis['evidence'])} error or failure lines."
+                )
+            ],
+            evidence_found=[
+                EvidenceRecord(
+                    source=log_analysis["log_file"],
+                    summary="Connection timeout evidence found in deployment logs.",
+                    details=timeout_evidence or log_analysis["evidence"]
+                )
+            ],
+            decision_summary=(
+                f"Use log evidence with {log_analysis['confidence']} confidence "
+                "to guide infrastructure checks."
+            ),
+            handoff_to="Infrastructure Discovery Agent"
+        )
+    )
+    handoffs.append(
+        HandoffRecord(
+            from_agent="Log Analysis Agent",
+            to_agent="Infrastructure Discovery Agent",
+            reason="Timeout evidence requires application dependency context."
+        )
+    )
+
     infra_discovery = discover_infrastructure(application_name)
+    dependencies = infra_discovery["dependencies"]
+    database = dependencies.get("database", "Unknown")
+    ports = dependencies.get("network_ports", [])
+    trace_steps.append(
+        AgentStepRecord(
+            agent_name="Infrastructure Discovery Agent",
+            status="completed",
+            action_summary=(
+                "Infrastructure Discovery Agent loaded application profile and "
+                "dependency context from the mock CMDB."
+            ),
+            tools_called=[
+                ToolCallRecord(
+                    tool_name="get_application_profile",
+                    input_summary=f"application_name={application_name}",
+                    output_summary=(
+                        f"Found {infra_discovery['platform']} profile for "
+                        f"{infra_discovery['environment']} environment."
+                    )
+                ),
+                ToolCallRecord(
+                    tool_name="get_application_dependencies",
+                    input_summary=f"application_name={application_name}",
+                    output_summary=(
+                        f"Found database dependency {database} and network ports {ports}."
+                    )
+                )
+            ],
+            evidence_found=[
+                EvidenceRecord(
+                    source="mock_cmdb",
+                    summary="Application dependency evidence found.",
+                    details=[
+                        f"database={database}",
+                        f"network_ports={ports}"
+                    ]
+                )
+            ],
+            decision_summary="Use dependency context to generate remediation guidance.",
+            handoff_to="Recommendation Agent"
+        )
+    )
+    handoffs.append(
+        HandoffRecord(
+            from_agent="Infrastructure Discovery Agent",
+            to_agent="Recommendation Agent",
+            reason="Recommendation planning needs triage, log, and dependency context."
+        )
+    )
 
     recommendation = generate_recommendation(
         application_name=application_name,
         triage_result=triage,
         log_analysis=log_analysis,
         infra_discovery=infra_discovery
+    )
+    trace_steps.append(
+        AgentStepRecord(
+            agent_name="Recommendation Agent",
+            status="completed",
+            action_summary=(
+                "Recommendation Agent generated recommended actions, validation "
+                "steps, and rollback steps."
+            ),
+            evidence_found=[
+                EvidenceRecord(
+                    source="workflow_context",
+                    summary="Recommendation grounded in triage, log, and CMDB evidence.",
+                    details=[
+                        f"issue_type={triage['issue_type']}",
+                        f"likely_cause={log_analysis['likely_cause']}",
+                        f"database={database}"
+                    ]
+                )
+            ],
+            decision_summary=(
+                f"Provide {len(recommendation['recommended_actions'])} remediation actions, "
+                f"{len(recommendation['validation_steps'])} validation steps, and "
+                f"{len(recommendation['rollback_steps'])} rollback steps."
+            )
+        )
+    )
+    workflow_trace = WorkflowTrace(
+        status="completed",
+        summary="Workflow completed with triage, evidence gathering, dependency discovery, and recommendation generation.",
+        steps=trace_steps,
+        handoffs=handoffs
     )
 
     return {
@@ -28,7 +209,8 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
         "triage": triage,
         "log_analysis": log_analysis,
         "infra_discovery": infra_discovery,
-        "recommendation": recommendation
+        "recommendation": recommendation,
+        "workflow_trace": _trace_to_dict(workflow_trace)
     }
 
 

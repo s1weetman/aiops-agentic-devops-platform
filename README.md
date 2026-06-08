@@ -35,6 +35,8 @@ This platform demonstrates how AI agents can assist with that process by:
 - Producing validation steps
 - Producing rollback guidance
 
+The API response and Streamlit UI also include a visible agent execution timeline and raw workflow trace so users can see agent handoffs, tool calls, evidence, and decisions before reviewing the final recommendation.
+
 ## Agents
 
 ### 1. Triage Agent
