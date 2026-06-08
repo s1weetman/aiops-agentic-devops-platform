@@ -69,6 +69,13 @@ def render_agent_timeline(workflow_trace: dict) -> None:
                 if step.get("decision_summary"):
                     st.markdown(f"**Decision:** {step['decision_summary']}")
 
+                workflow_decision = step.get("workflow_decision")
+                if workflow_decision:
+                    st.write(
+                        f"Risk: `{workflow_decision['risk_level']}` | "
+                        f"Approval required: `{workflow_decision['approval_required']}`"
+                    )
+
                 if step.get("handoff_to"):
                     st.markdown(f"**Handoff:** {step['agent_name']} -> {step['handoff_to']}")
 
@@ -88,6 +95,46 @@ def render_agent_timeline(workflow_trace: dict) -> None:
                         st.write(f"- {evidence['summary']}")
                         for detail in evidence.get("details", []):
                             st.caption(detail)
+
+
+def render_fail_forward_decisions(workflow_decisions: list[dict]) -> None:
+    st.subheader("Fail-Forward Decisions")
+
+    risk_indicators = {
+        "low": "Low risk",
+        "medium": "Medium risk",
+        "high": "High risk",
+        "unknown": "Unknown risk",
+    }
+
+    for decision in workflow_decisions:
+        with st.container(border=True):
+            col1, col2, col3, col4 = st.columns(4)
+
+            with col1:
+                st.markdown(f"**{decision['current_agent']}**")
+                st.caption(decision["current_step"])
+
+            with col2:
+                st.write(f"Decision: `{decision['decision']}`")
+                st.write(f"Next: `{decision.get('next_agent') or 'Workflow Complete'}`")
+
+            with col3:
+                st.write(f"Confidence: `{decision['confidence']}`")
+                st.write(risk_indicators.get(decision["risk_level"], decision["risk_level"]))
+
+            with col4:
+                if decision["approval_required"]:
+                    st.warning("Human approval required")
+                else:
+                    st.success("No approval required")
+
+            st.write(decision["reason"])
+
+            if decision.get("evidence_references"):
+                st.markdown("**Evidence References**")
+                for evidence_reference in decision["evidence_references"]:
+                    st.caption(evidence_reference)
 
 
 st.set_page_config(
@@ -137,6 +184,11 @@ if st.button("Analyze Incident"):
 
         with st.expander("Full Workflow Trace"):
             st.json(result["workflow_trace"])
+
+        render_fail_forward_decisions(result["workflow_decisions"])
+
+        with st.expander("Raw Workflow Decisions"):
+            st.json(result["workflow_decisions"])
 
         st.subheader("Executive Summary")
         st.write(result["recommendation"]["executive_summary"])

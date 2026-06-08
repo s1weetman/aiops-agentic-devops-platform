@@ -27,6 +27,7 @@ class AgentStepRecord(BaseModel):
     tools_called: list[ToolCallRecord] = Field(default_factory=list)
     evidence_found: list[EvidenceRecord] = Field(default_factory=list)
     decision_summary: str | None = None
+    workflow_decision: dict | None = None
     handoff_to: str | None = None
 
 

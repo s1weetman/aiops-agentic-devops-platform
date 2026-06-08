@@ -13,6 +13,7 @@ def test_workflow_returns_trace_and_existing_outputs():
     assert "log_analysis" in result
     assert "infra_discovery" in result
     assert "context_summary" in result
+    assert "workflow_decisions" in result
 
 
 def test_workflow_trace_contains_existing_agents():
@@ -27,6 +28,7 @@ def test_workflow_trace_contains_existing_agents():
     assert "Log Analysis Agent" in agent_names
     assert "Infrastructure Discovery Agent" in agent_names
     assert "Recommendation Agent" in agent_names
+    assert "Fail-Forward Decision Engine" in agent_names
 
 
 def test_workflow_trace_includes_tool_call_record():

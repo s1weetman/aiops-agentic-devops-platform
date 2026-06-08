@@ -2,6 +2,12 @@ from app.agents.triage_agent import triage_incident
 from app.agents.log_analysis_agent import analyze_deployment_logs
 from app.agents.infra_discovery_agent import discover_infrastructure
 from app.agents.recommendation_agent import generate_recommendation
+from app.graph.decision_engine import (
+    decide_after_infra_discovery,
+    decide_after_log_analysis,
+    decide_after_recommendation,
+    decide_after_triage,
+)
 from app.models.workflow_trace import (
     AgentStepRecord,
     EvidenceRecord,
@@ -154,7 +160,11 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
         )
     )
 
+    workflow_decisions = []
+
     triage = triage_incident(incident_summary)
+    triage_decision = decide_after_triage(triage, context_summary)
+    workflow_decisions.append(triage_decision)
     trace_steps.append(
         AgentStepRecord(
             agent_name="Triage Agent",
@@ -164,8 +174,10 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
                 f"with {triage['priority']} priority."
             ),
             decision_summary=(
-                f"Route incident to {triage['next_agent']} based on issue classification."
+                f"{triage_decision['decision']} -> {triage_decision['next_agent']}. "
+                f"{triage_decision['reason']}"
             ),
+            workflow_decision=triage_decision,
             handoff_to="Log Analysis Agent"
         )
     )
@@ -178,6 +190,8 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
     )
 
     log_analysis = analyze_deployment_logs()
+    log_decision = decide_after_log_analysis(log_analysis, context_summary)
+    workflow_decisions.append(log_decision)
     timeout_evidence = [
         line for line in log_analysis["evidence"]
         if "timeout" in line.lower()
@@ -205,9 +219,10 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
                 )
             ],
             decision_summary=(
-                f"Use log evidence with {log_analysis['confidence']} confidence "
-                "to guide infrastructure checks."
+                f"{log_decision['decision']} -> {log_decision['next_agent']}. "
+                f"{log_decision['reason']}"
             ),
+            workflow_decision=log_decision,
             handoff_to="Infrastructure Discovery Agent"
         )
     )
@@ -223,6 +238,8 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
     dependencies = infra_discovery["dependencies"]
     database = dependencies.get("database", "Unknown")
     ports = dependencies.get("network_ports", [])
+    infra_decision = decide_after_infra_discovery(infra_discovery, log_analysis, context_summary)
+    workflow_decisions.append(infra_decision)
     trace_steps.append(
         AgentStepRecord(
             agent_name="Infrastructure Discovery Agent",
@@ -258,7 +275,11 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
                     ]
                 )
             ],
-            decision_summary="Use dependency context to generate remediation guidance.",
+            decision_summary=(
+                f"{infra_decision['decision']} -> {infra_decision['next_agent']}. "
+                f"{infra_decision['reason']}"
+            ),
+            workflow_decision=infra_decision,
             handoff_to="Recommendation Agent"
         )
     )
@@ -276,6 +297,8 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
         log_analysis=log_analysis,
         infra_discovery=infra_discovery
     )
+    recommendation_decision = decide_after_recommendation(recommendation, context_summary)
+    workflow_decisions.append(recommendation_decision)
     trace_steps.append(
         AgentStepRecord(
             agent_name="Recommendation Agent",
@@ -296,15 +319,38 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
                 )
             ],
             decision_summary=(
-                f"Provide {len(recommendation['recommended_actions'])} remediation actions, "
-                f"{len(recommendation['validation_steps'])} validation steps, and "
-                f"{len(recommendation['rollback_steps'])} rollback steps."
+                f"{recommendation_decision['decision']} -> "
+                f"{recommendation_decision['next_agent'] or 'Workflow Complete'}. "
+                f"{recommendation_decision['reason']}"
+            ),
+            workflow_decision=recommendation_decision,
+            handoff_to=recommendation_decision["next_agent"]
+        )
+    )
+    trace_steps.append(
+        AgentStepRecord(
+            agent_name="Fail-Forward Decision Engine",
+            status="completed",
+            action_summary="Evaluated routing and workflow decisions using policy and enterprise context.",
+            evidence_found=[
+                EvidenceRecord(
+                    source="workflow_decisions",
+                    summary="Fail-forward decisions recorded for major agent steps.",
+                    details=[
+                        f"{decision['current_agent']}={decision['decision']}"
+                        for decision in workflow_decisions
+                    ]
+                )
+            ],
+            decision_summary=(
+                "Policy-aware workflow decisions determine next agent, risk level, "
+                "confidence, and approval requirements."
             )
         )
     )
     workflow_trace = WorkflowTrace(
         status="completed",
-        summary="Workflow completed with triage, evidence gathering, dependency discovery, and recommendation generation.",
+        summary="Workflow completed with triage, evidence gathering, dependency discovery, recommendation generation, and fail-forward decisions.",
         steps=trace_steps,
         handoffs=handoffs
     )
@@ -317,6 +363,7 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
         "infra_discovery": infra_discovery,
         "recommendation": recommendation,
         "context_summary": context_summary,
+        "workflow_decisions": workflow_decisions,
         "workflow_trace": _trace_to_dict(workflow_trace)
     }
 

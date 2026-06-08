@@ -43,6 +43,12 @@ The project includes a file-based enterprise context layer under `context/` and 
 
 The workflow loads this context during incident analysis and includes a `context_summary` plus Context Loader entries in the workflow trace.
 
+## Fail-Forward Workflow Decisions
+
+The workflow evaluates each major agent result and records a fail-forward decision before moving to the next step. These decisions use the enterprise context layer to explain the next agent, confidence level, risk level, evidence references, and whether human approval is required.
+
+The API response includes `workflow_decisions`, and the Streamlit UI displays these decisions alongside the Agent Execution Timeline.
+
 ## Agents
 
 ### 1. Triage Agent

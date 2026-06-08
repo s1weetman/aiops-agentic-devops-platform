@@ -17,4 +17,5 @@ class WorkflowResponse(BaseModel):
     infra_discovery: dict
     recommendation: dict
     context_summary: dict
+    workflow_decisions: list[dict]
     workflow_trace: dict
