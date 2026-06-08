@@ -173,10 +173,15 @@ scenario_options = ["Manual incident"] + [
     _scenario_label(incident) for incident in available_incidents
 ]
 
-selected_scenario = st.selectbox(
-    "Incident Scenario",
-    options=scenario_options
-)
+st.caption("Choose a predefined incident scenario, or select Manual Incident to enter your own.")
+
+scenario_col, details_col = st.columns([2, 3])
+
+with scenario_col:
+    selected_scenario = st.selectbox(
+        "Incident Scenario (select from dropdown)",
+        options=scenario_options
+    )
 
 selected_incident = None
 if selected_scenario != "Manual incident":
@@ -186,25 +191,29 @@ if selected_incident:
     application_name = selected_incident["application_name"]
     default_summary = selected_incident["summary"]
 
-    incident_col1, incident_col2, incident_col3 = st.columns(3)
-    with incident_col1:
-        st.metric("Severity", selected_incident["severity"])
-    with incident_col2:
-        st.metric("Environment", selected_incident["environment"])
-    with incident_col3:
-        st.metric("Source", selected_incident["source"])
+    with details_col:
+        with st.container(border=True):
+            st.markdown("**Selected Scenario Details**")
+            detail_col1, detail_col2 = st.columns(2)
+            with detail_col1:
+                st.write(f"Application: `{selected_incident['application_name']}`")
+                st.write(f"Severity: `{selected_incident['severity']}`")
+            with detail_col2:
+                st.write(f"Source: `{selected_incident['source']}`")
+                st.write(f"Environment: `{selected_incident['environment']}`")
 else:
-    application_name = st.selectbox(
-        "Application",
-        options=[
-            "claims-api",
-            "public-website",
-            "auth-service",
-            "payment-api",
-            "migration-validator",
-            "k8s-worker-service",
-        ]
-    )
+    with details_col:
+        application_name = st.selectbox(
+            "Application",
+            options=[
+                "claims-api",
+                "public-website",
+                "auth-service",
+                "payment-api",
+                "migration-validator",
+                "k8s-worker-service",
+            ]
+        )
     default_summary = "The claims-api deployment failed during post-deployment validation."
 
 incident_summary = st.text_area(
