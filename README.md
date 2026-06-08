@@ -177,6 +177,25 @@ MCP Tool Server
 - MCP Server
 - OpenAI API
 
+## Python Requirements
+
+The `requirements.txt` file currently installs:
+
+| Package | Purpose |
+| --- | --- |
+| `fastapi` | Backend API framework |
+| `uvicorn` | Local ASGI server for FastAPI |
+| `streamlit` | Demo UI framework |
+| `python-dotenv` | Environment variable loading |
+| `pydantic` | Request, response, and workflow data models |
+| `PyYAML` | YAML parsing for the enterprise context layer |
+| `openai` | Planned OpenAI API integration |
+| `langgraph` | Planned workflow orchestration upgrade |
+| `langchain` | Planned AI workflow/tooling support |
+| `mcp` | Planned MCP server/tool integration |
+| `requests` | Streamlit-to-FastAPI HTTP calls |
+| `pytest` | Automated test runner |
+
 ## Project Structure
 
 ```text
