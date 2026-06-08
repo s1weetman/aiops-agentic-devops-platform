@@ -37,6 +37,12 @@ This platform demonstrates how AI agents can assist with that process by:
 
 The API response and Streamlit UI also include a visible agent execution timeline and raw workflow trace so users can see agent handoffs, tool calls, evidence, and decisions before reviewing the final recommendation.
 
+## Enterprise Context Layer
+
+The project includes a file-based enterprise context layer under `context/` and directory-level `CONTEXT.md` files throughout the repository. These files simulate how enterprise DevOps agents can consume operational guidance, routing rules, incident response policy, and remediation guardrails without rebuilding application code.
+
+The workflow loads this context during incident analysis and includes a `context_summary` plus Context Loader entries in the workflow trace.
+
 ## Agents
 
 ### 1. Triage Agent
@@ -118,7 +124,11 @@ Mock DevOps Data
   +--> Deployment Logs
   +--> CMDB JSON
   +--> Incident JSON
-Future Architecture
+```
+
+## Future Architecture
+
+```text
 User / Demo UI
   |
   v
@@ -142,31 +152,36 @@ MCP Tool Server
   +--> get_application_profile
   +--> get_application_dependencies
   +--> generate_validation_checklist
-Tech Stack
+```
 
-Current:
+## Tech Stack
 
-Python
-FastAPI
-Streamlit
-Pydantic
-Pytest
-Requests
-Git
-GitHub
+### Current
 
-Planned / In Progress:
+- Python
+- FastAPI
+- Streamlit
+- Pydantic
+- Pytest
+- Requests
+- Git
+- GitHub
 
-Docker
-Docker Compose
-GitHub Actions
-Kubernetes
-LangGraph
-MCP Server
-OpenAI API
-Project Structure
+### Planned / In Progress
+
+- Docker
+- Docker Compose
+- GitHub Actions
+- Kubernetes
+- LangGraph
+- MCP Server
+- OpenAI API
+
+## Project Structure
+
+```text
 aiops-agentic-devops-platform/
-│
+|
 ├── app/
 │   ├── api/
 │   │   └── routes.py
@@ -221,106 +236,160 @@ aiops-agentic-devops-platform/
 ├── requirements.txt
 ├── README.md
 └── .gitignore
-Local Setup
+```
+
+## Local Setup
 
 Create and activate a virtual environment:
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
 Install dependencies:
+
+```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-Run Tests
+```
+
+## Run Tests
 
 Use this form so pytest runs from the active Python environment:
+
+```bash
 python -m pytest
-Run the Multi-Agent Workflow Locally
+```
+
+## Run the Multi-Agent Workflow Locally
+
+```bash
 python -m app.graph.workflow
+```
+
 Expected output includes:
+
+```text
 AI Ops Multi-Agent DevOps Assistant Workflow Result
 Application: claims-api
 Issue Type: Deployment Failure
 Priority: High
 Likely Cause: Network or database connectivity timeout
 Confidence: High
-Run the FastAPI Backend
+```
+
+## Run the FastAPI Backend
+
+```bash
 uvicorn app.main:app --reload
+```
+
 Open the API documentation:
-http://127.0.0.1:8000/docs
+
+<http://127.0.0.1:8000/docs>
+
 Test the incident analysis endpoint:
+
+```json
 {
   "application_name": "claims-api",
   "incident_summary": "The claims-api deployment failed during post-deployment validation."
 }
-Run the Streamlit UI
+```
+
+## Run the Streamlit UI
 
 Open a second terminal from the project root.
 
 Activate the virtual environment:
+
+```bash
 source .venv/bin/activate
+```
+
 Run the UI:
+
+```bash
 streamlit run ui/streamlit_app.py
+```
+
 Open:
 
-http://127.0.0.1:8501
-Sample Incident
+<http://127.0.0.1:8501>
+
+## Sample Incident
+
+```text
 The claims-api deployment failed during post-deployment validation.
-Sample Finding
+```
+
+## Sample Finding
 
 The sample incident is designed to detect a database connectivity issue.
 
 The deployment log contains:
 
+```text
 Connection timeout to claims-sql-test:1521
+```
 
 The CMDB data confirms that claims-api depends on the database claims-sql-test and requires port 1521.
 
-DevOps Relevance
+## DevOps Relevance
 
 This project demonstrates:
 
-DevOps incident analysis
-Deployment troubleshooting
-Infrastructure dependency discovery
-Application migration thinking
-Log analysis
-CMDB-style lookup
-Multi-agent workflow design
-Python automation
-API development
-Containerization
-CI/CD
-Kubernetes deployment preparation
-Portfolio Positioning
+- DevOps incident analysis
+- Deployment troubleshooting
+- Infrastructure dependency discovery
+- Application migration thinking
+- Log analysis
+- CMDB-style lookup
+- Multi-agent workflow design
+- Python automation
+- API development
+- Containerization
+- CI/CD
+- Kubernetes deployment preparation
+
+## Portfolio Positioning
 
 This project is designed to support DevOps Engineer, Platform Engineer, DevSecOps Engineer, AI Operations Engineer, and Multi-Agent AI Engineer roles.
 
 Example positioning statement:
 
 I built a portfolio-grade multi-agent AI DevOps assistant where specialized agents collaborate to triage deployment failures, analyze logs, discover infrastructure dependencies, and generate remediation guidance. The project uses Python, FastAPI, Streamlit, Docker, GitHub Actions, Kubernetes manifests, and planned MCP/LangGraph integration.
-Roadmap
-Completed
-Project structure
-Sample DevOps data
-Local tools
-Triage Agent
-Log Analysis Agent
-Infrastructure Discovery Agent
-Recommendation Agent
-Direct Python multi-agent workflow
-FastAPI backend
-Streamlit UI
-Tests
-Next
-Docker backend container
-Docker UI container
-Docker Compose
-GitHub Actions CI
-Kubernetes manifests
-LangGraph workflow upgrade
-MCP server integration
-OpenAI-powered recommendation enhancement
-Public demo deployment
-License
+
+## Roadmap
+
+### Completed
+
+- Project structure
+- Sample DevOps data
+- Local tools
+- Triage Agent
+- Log Analysis Agent
+- Infrastructure Discovery Agent
+- Recommendation Agent
+- Direct Python multi-agent workflow
+- FastAPI backend
+- Streamlit UI
+- Tests
+
+### Next
+
+- Docker backend container
+- Docker UI container
+- Docker Compose
+- GitHub Actions CI
+- Kubernetes manifests
+- LangGraph workflow upgrade
+- MCP server integration
+- OpenAI-powered recommendation enhancement
+- Public demo deployment
+
+## License
 
 This project is for portfolio, educational, and demonstration purposes.
 
@@ -335,29 +404,52 @@ Tested with Docker Desktop Kubernetes.
 ```bash
 docker build -t aiops-agentic-devops-platform:local .
 docker build -f Dockerfile.ui -t aiops-agentic-devops-platform-ui:local .
-Apply Kubernetes Manifests
+```
+
+### Apply Kubernetes Manifests
+
+```bash
 kubectl apply -f k8s/
-Verify Resources
+```
+
+### Verify Resources
+
+```bash
 kubectl get nodes
 kubectl get deployments
 kubectl get pods
 kubectl get svc
+```
 
 Expected services:
 
+```text
 aiops-backend   ClusterIP   8000/TCP
 aiops-ui        NodePort    8501/TCP
-Access the UI
+```
+
+### Access the UI
+
+```bash
 kubectl port-forward svc/aiops-ui 8501:8501
+```
 
 Open:
 
-http://127.0.0.1:8501
-Access the Backend API
+<http://127.0.0.1:8501>
+
+### Access the Backend API
+
+```bash
 kubectl port-forward svc/aiops-backend 8000:8000
+```
 
 Open:
 
-http://127.0.0.1:8000/docs
-Clean Up
+<http://127.0.0.1:8000/docs>
+
+### Clean Up
+
+```bash
 kubectl delete -f k8s/
+```

@@ -3,6 +3,7 @@ uvicorn
 streamlit
 python-dotenv
 pydantic
+PyYAML
 openai
 langgraph
 langchain

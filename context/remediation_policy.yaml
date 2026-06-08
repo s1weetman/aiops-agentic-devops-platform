@@ -1,0 +1,52 @@
+remediation_policy:
+  default_mode: recommendation_only
+  allowed_without_approval:
+    - read logs
+    - query CMDB
+    - generate incident summary
+    - generate validation checklist
+    - draft ticket update
+    - run simulated diagnostics
+
+  requires_human_approval:
+    - restart service
+    - rerun deployment
+    - rollback deployment
+    - change firewall rule
+    - update DNS record
+    - rotate secret
+    - modify Kubernetes deployment
+    - scale service
+    - purge cache
+
+  prohibited_in_demo:
+    - modify real production systems
+    - delete infrastructure
+    - expose secrets
+    - commit credentials
+    - make external network changes
+    - alter cloud resources without approval
+
+  risk_levels:
+    low:
+      examples:
+        - summarize logs
+        - create draft ticket update
+        - suggest validation steps
+    medium:
+      examples:
+        - rerun validation
+        - restart non-production service
+        - request deployment rerun
+    high:
+      examples:
+        - production rollback
+        - firewall modification
+        - DNS change
+        - database failover
+
+  approval_policy:
+    production_changes: required
+    non_production_changes: recommended
+    simulated_actions: not_required
+    documentation_updates: not_required

@@ -1,0 +1,45 @@
+agent_routing:
+  default_start: Intake
+  routing_rules:
+    deployment_failure:
+      first_agent: Triage Agent
+      next_agents:
+        - Log Analysis Agent
+        - Infrastructure Discovery Agent
+        - Recommendation Agent
+        - Decision Agent
+    connectivity_issue:
+      first_agent: Triage Agent
+      next_agents:
+        - Infrastructure Discovery Agent
+        - Log Analysis Agent
+        - Recommendation Agent
+        - Decision Agent
+    security_finding:
+      first_agent: Triage Agent
+      next_agents:
+        - Security Review Agent
+        - Recommendation Agent
+        - Decision Agent
+    unknown:
+      first_agent: Triage Agent
+      next_agents:
+        - Human Review
+
+  fail_forward_rules:
+    - If log confidence is high, continue to infrastructure discovery.
+    - If log confidence is medium, continue but mark recommendation as review recommended.
+    - If log confidence is low, request additional evidence or escalate.
+    - If dependency context confirms the failing component, generate remediation guidance.
+    - If dependency context is missing, escalate to human review.
+    - If remediation risk is high, require human approval.
+    - If action is outside the approved action list, do not execute and escalate.
+
+  decision_outputs:
+    - continue_analysis
+    - request_more_context
+    - generate_recommendation
+    - request_human_approval
+    - escalate_to_human
+    - create_ticket_update
+    - simulate_remediation

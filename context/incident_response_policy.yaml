@@ -1,0 +1,42 @@
+incident_response:
+  default_priority: Medium
+  severity_rules:
+    critical:
+      conditions:
+        - customer-facing outage
+        - security incident
+        - data loss risk
+        - production system unavailable
+      action: escalate_immediately
+    high:
+      conditions:
+        - deployment failure
+        - database connectivity failure
+        - repeated health check failure
+        - failed production validation
+      action: analyze_and_notify
+    medium:
+      conditions:
+        - degraded service
+        - isolated non-production failure
+        - warning threshold exceeded
+      action: analyze_and_monitor
+    low:
+      conditions:
+        - informational alert
+        - single transient failure
+      action: document_only
+
+  evidence_requirements:
+    - incident summary
+    - application name
+    - environment
+    - log evidence
+    - dependency context
+    - confidence level
+
+  escalation_rules:
+    - Escalate when confidence is low and impact is high.
+    - Escalate when recommended remediation requires production change.
+    - Escalate when dependency data is missing or conflicting.
+    - Escalate when the incident affects customer-facing systems.

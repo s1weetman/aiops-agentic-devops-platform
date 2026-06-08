@@ -14,6 +14,44 @@ def render_backend_unreachable_error() -> None:
     )
 
 
+def render_enterprise_context(context_summary: dict) -> None:
+    st.subheader("Enterprise Context Loaded")
+    st.write(context_summary.get("context_purpose", "Context purpose unavailable."))
+
+    remediation_guardrails = context_summary.get("remediation_guardrail_summary", {})
+    routing_policy = context_summary.get("routing_policy_summary", {})
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("**Incident Response Policy**")
+        severity_rules = context_summary.get("incident_response_priority_rules", {})
+        for severity, rule in severity_rules.items():
+            st.write(f"- **{severity.title()}**: {rule.get('action', 'No action defined')}")
+
+        st.markdown("**Remediation Guardrails**")
+        st.write(f"- Default mode: `{remediation_guardrails.get('default_mode', 'unknown')}`")
+        st.write(
+            f"- Human approval required for "
+            f"{len(remediation_guardrails.get('requires_human_approval', []))} action types"
+        )
+
+    with col2:
+        st.markdown("**Routing Policy**")
+        st.write(f"- Default start: `{routing_policy.get('default_start', 'unknown')}`")
+        st.write(f"- Decision outputs: {len(routing_policy.get('decision_outputs', []))}")
+        st.write(f"- Fail-forward rules: {len(routing_policy.get('fail_forward_rules', []))}")
+
+        st.markdown("**Directory Context Loaded**")
+        loaded_directories = context_summary.get("directory_contexts_loaded", [])
+        st.write(f"- {len(loaded_directories)} directory context files loaded")
+
+    with st.expander("Directory Context Loaded"):
+        for directory_path in context_summary.get("directory_contexts_loaded", []):
+            st.markdown(f"**{directory_path}/CONTEXT.md**")
+            st.caption(context_summary.get("directory_contexts", {}).get(directory_path, ""))
+
+
 def render_agent_timeline(workflow_trace: dict) -> None:
     st.subheader("Agent Execution Timeline")
 
@@ -89,6 +127,11 @@ if st.button("Analyze Incident"):
 
     if response.status_code == 200:
         result = response.json()
+
+        render_enterprise_context(result["context_summary"])
+
+        with st.expander("Raw Context Summary"):
+            st.json(result["context_summary"])
 
         render_agent_timeline(result["workflow_trace"])
 

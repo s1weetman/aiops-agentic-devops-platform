@@ -16,4 +16,5 @@ class WorkflowResponse(BaseModel):
     log_analysis: dict
     infra_discovery: dict
     recommendation: dict
+    context_summary: dict
     workflow_trace: dict

@@ -1,0 +1,28 @@
+project:
+  name: AI Ops Multi-Agent DevOps Assistant
+  description: >
+    A visible, controlled, multi-agent DevOps incident assistant that simulates
+    incident intake, agent handoffs, tool calls, evidence-based recommendations,
+    and human-approved remediation workflows.
+  operating_model: controlled_multi_agent_workflow
+  autonomy_level: assisted_decision_support
+  production_change_policy: human_approval_required
+
+principles:
+  - Use evidence before recommending action.
+  - Prefer read-only diagnostics before remediation.
+  - Keep production-impacting actions behind human approval.
+  - Explain agent handoffs, tool calls, and decision summaries.
+  - Fail forward by routing to the next best step when confidence is sufficient.
+  - Escalate to a human when confidence is low or risk is high.
+
+context_layer:
+  purpose: >
+    Provide operational guidance to agents through external files that can be
+    changed without rebuilding or redeploying application code.
+  expected_consumers:
+    - workflow orchestration
+    - triage agent
+    - recommendation agent
+    - future MCP tools
+    - future LangGraph nodes

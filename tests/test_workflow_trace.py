@@ -12,6 +12,7 @@ def test_workflow_returns_trace_and_existing_outputs():
     assert "triage" in result
     assert "log_analysis" in result
     assert "infra_discovery" in result
+    assert "context_summary" in result
 
 
 def test_workflow_trace_contains_existing_agents():
