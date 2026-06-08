@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-echo "Creating Day 2 project structure for AI Ops Agentic DevOps Platform..."
+echo "Creating Day 2 project structure for AI Ops Multi-Agent DevOps Assistant..."
 
 # Create directories
 mkdir -p app/api

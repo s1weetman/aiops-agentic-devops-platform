@@ -1,10 +1,10 @@
-# AI Ops Agentic DevOps Platform
+# AI Ops Multi-Agent DevOps Assistant
 
-A portfolio-grade Agentic AI DevOps platform demonstrating multi-agent incident triage, log analysis, infrastructure discovery, and remediation recommendation workflows.
+A portfolio-grade multi-agent AI DevOps assistant demonstrating incident triage, log analysis, infrastructure discovery, and remediation recommendation workflows.
 
 ## Purpose
 
-This project demonstrates how Agentic AI can be applied to real DevOps, DevSecOps, platform engineering, infrastructure migration, and production support workflows.
+This project demonstrates how AI agents and multi-agent workflows can be applied to real DevOps, DevSecOps, platform engineering, infrastructure migration, and production support workflows.
 
 The system simulates a DevOps operations platform where specialized agents collaborate to analyze deployment failures and infrastructure dependency issues.
 
@@ -234,7 +234,7 @@ python -m pytest
 Run the Multi-Agent Workflow Locally
 python -m app.graph.workflow
 Expected output includes:
-AI Ops Agentic DevOps Workflow Result
+AI Ops Multi-Agent DevOps Assistant Workflow Result
 Application: claims-api
 Issue Type: Deployment Failure
 Priority: High
@@ -290,11 +290,11 @@ CI/CD
 Kubernetes deployment preparation
 Portfolio Positioning
 
-This project is designed to support DevOps Engineer, Platform Engineer, DevSecOps Engineer, AI Operations Engineer, and Agentic AI Engineer roles.
+This project is designed to support DevOps Engineer, Platform Engineer, DevSecOps Engineer, AI Operations Engineer, and Multi-Agent AI Engineer roles.
 
 Example positioning statement:
 
-I built a portfolio-grade Agentic AI DevOps platform where specialized agents collaborate to triage deployment failures, analyze logs, discover infrastructure dependencies, and generate remediation guidance. The project uses Python, FastAPI, Streamlit, Docker, GitHub Actions, Kubernetes manifests, and planned MCP/LangGraph integration.
+I built a portfolio-grade multi-agent AI DevOps assistant where specialized agents collaborate to triage deployment failures, analyze logs, discover infrastructure dependencies, and generate remediation guidance. The project uses Python, FastAPI, Streamlit, Docker, GitHub Actions, Kubernetes manifests, and planned MCP/LangGraph integration.
 Roadmap
 Completed
 Project structure
@@ -359,4 +359,3 @@ Open:
 http://127.0.0.1:8000/docs
 Clean Up
 kubectl delete -f k8s/
-

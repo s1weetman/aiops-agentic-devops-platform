@@ -7,12 +7,12 @@ API_URL = os.getenv("API_URL", "http://127.0.0.1:8000/analyze-incident")
 
 
 st.set_page_config(
-    page_title="AI Ops Agentic DevOps Platform",
+    page_title="AI Ops Multi-Agent DevOps Assistant",
     page_icon="🤖",
     layout="wide"
 )
 
-st.title("AI Ops Agentic DevOps Platform")
+st.title("AI Ops Multi-Agent DevOps Assistant")
 st.write(
     "Multi-agent DevOps incident triage, log analysis, infrastructure discovery, "
     "and remediation recommendation demo."

@@ -6,7 +6,7 @@ from app.agents.recommendation_agent import generate_recommendation
 
 def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
     """
-    Run the full agentic DevOps incident workflow.
+    Run the full multi-agent DevOps incident workflow.
 
     Current version uses direct Python orchestration.
     Later version will be upgraded to LangGraph.
@@ -37,7 +37,7 @@ def print_workflow_result(result: dict) -> None:
     Pretty-print the workflow result for local testing.
     """
     print("")
-    print("AI Ops Agentic DevOps Workflow Result")
+    print("AI Ops Multi-Agent DevOps Assistant Workflow Result")
     print("====================================")
     print(f"Application: {result['application_name']}")
     print(f"Issue Type: {result['triage']['issue_type']}")

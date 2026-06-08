@@ -48,7 +48,7 @@ Kubernetes Cluster
           Service: NodePort on port 8501
           Environment:
             API_URL=http://aiops-backend:8000/analyze-incident
-Future Agentic AI Architecture
+Future Multi-Agent AI Architecture
 User
   |
   v
@@ -72,4 +72,3 @@ MCP Tool Server
   +--> get_application_profile
   +--> get_application_dependencies
   +--> generate_validation_checklist
-
