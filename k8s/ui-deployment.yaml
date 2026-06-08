@@ -19,5 +19,5 @@ spec:
           ports:
             - containerPort: 8501
           env:
-            - name: API_URL
-              value: "http://aiops-backend:8000/analyze-incident"
+            - name: API_BASE_URL
+              value: "http://aiops-backend:8000"

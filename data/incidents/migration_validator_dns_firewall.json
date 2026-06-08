@@ -1,0 +1,10 @@
+{
+  "incident_id": "INC-2026-0005",
+  "application_name": "migration-validator",
+  "environment": "test",
+  "summary": "The migration-validator failed DNS and firewall validation while testing connectivity to the legacy application VIP.",
+  "reported_by": "Migration Factory",
+  "severity": "High",
+  "timestamp": "2026-06-06T14:41:35Z",
+  "source": "Azure DevOps"
+}

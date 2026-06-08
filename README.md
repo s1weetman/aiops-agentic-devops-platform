@@ -49,6 +49,12 @@ The workflow evaluates each major agent result and records a fail-forward decisi
 
 The API response includes `workflow_decisions`, and the Streamlit UI displays these decisions alongside the Agent Execution Timeline.
 
+## Incident Scenario Library
+
+The demo includes multiple synthetic enterprise DevOps incident scenarios so the assistant can show different evidence patterns, routing decisions, and recommendations. Current scenarios cover deployment validation, frontend build failure, SSL certificate expiration, HTTP 500 spikes, DNS/firewall validation, and Kubernetes runtime failures.
+
+Each scenario includes mock incident metadata, CMDB/application context, synthetic logs, workflow trace entries, fail-forward decisions, and scenario-specific recommendations.
+
 ## Agents
 
 ### 1. Triage Agent

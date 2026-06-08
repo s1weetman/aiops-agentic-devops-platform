@@ -1,0 +1,5 @@
+2026-06-06 13:25:01 INFO payment-api received traffic after deployment
+2026-06-06 13:25:07 ERROR HTTP 500 spike detected on /payments/authorize
+2026-06-06 13:25:08 ERROR SQL deadlock detected in payment-sql-test
+2026-06-06 13:25:09 ERROR Gateway timeout from payment-gateway
+2026-06-06 13:25:10 FAILED Payment authorization dependency check failed

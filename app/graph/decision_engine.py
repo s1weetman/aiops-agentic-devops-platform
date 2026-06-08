@@ -102,16 +102,17 @@ def decide_after_triage(triage_result: dict, context_summary: dict) -> dict:
 def decide_after_log_analysis(log_analysis: dict, context_summary: dict) -> dict:
     confidence = log_analysis.get("confidence", "Low")
     evidence = log_analysis.get("evidence", [])
+    detected_pattern = log_analysis.get("detected_pattern", "unknown")
     timeout_evidence = [
         line for line in evidence
         if "timeout" in line.lower()
     ]
 
-    if confidence == "High" and timeout_evidence:
+    if confidence == "High" and (timeout_evidence or detected_pattern != "unknown"):
         decision = "continue_analysis"
         next_agent = "Infrastructure Discovery Agent"
         risk_level = "low"
-        reason = "High-confidence timeout evidence was found, so dependency context should be checked next."
+        reason = "High-confidence log evidence was found, so dependency context should be checked next."
     elif confidence == "Low":
         decision = "request_more_context"
         next_agent = "Human Review"
@@ -147,14 +148,15 @@ def decide_after_infra_discovery(
 ) -> dict:
     dependencies = infra_discovery.get("dependencies", {})
     database = dependencies.get("database")
+    has_dependency_context = any(value for value in dependencies.values())
     network_ports = dependencies.get("network_ports", [])
     confidence = log_analysis.get("confidence", "Low")
 
-    if database and network_ports:
+    if has_dependency_context and network_ports:
         decision = "generate_recommendation"
         next_agent = "Recommendation Agent"
         risk_level = "medium"
-        reason = "CMDB confirms database dependency and required network port."
+        reason = "CMDB confirms dependency context and required network port."
     else:
         decision = "escalate_to_human"
         next_agent = "Human Review"
@@ -173,6 +175,7 @@ def decide_after_infra_discovery(
             reason=reason,
             evidence_references=[
                 f"database={database or 'Unknown'}",
+                f"dependencies={sorted(dependencies.keys())}",
                 f"network_ports={network_ports}"
             ],
             allowed_actions=_allowed_actions(context_summary),

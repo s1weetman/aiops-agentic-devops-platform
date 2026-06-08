@@ -3,7 +3,13 @@ import requests
 import streamlit as st
 
 
-API_URL = os.getenv("API_URL", "http://127.0.0.1:8000/analyze-incident")
+API_BASE_URL = os.getenv("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+ANALYZE_URL = f"{API_BASE_URL}/analyze-incident"
+INCIDENTS_URL = f"{API_BASE_URL}/incidents"
+
+
+def _scenario_label(incident: dict) -> str:
+    return incident.get("display_name") or f"{incident['application_name']} - {incident['summary']}"
 
 
 def render_backend_unreachable_error() -> None:
@@ -12,6 +18,19 @@ def render_backend_unreachable_error() -> None:
         "`uvicorn app.main:app --reload`, or run the full app with "
         "`docker compose up --build`."
     )
+
+
+def fetch_available_incidents() -> list[dict]:
+    try:
+        response = requests.get(INCIDENTS_URL, timeout=10)
+        response.raise_for_status()
+        return response.json()
+    except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
+        render_backend_unreachable_error()
+        return []
+    except requests.exceptions.RequestException as exc:
+        st.error(f"Could not load incident scenarios from the backend API: {exc}")
+        return []
 
 
 def render_enterprise_context(context_summary: dict) -> None:
@@ -149,14 +168,49 @@ st.write(
     "and remediation recommendation demo."
 )
 
-application_name = st.selectbox(
-    "Application",
-    options=["claims-api", "public-website"]
+available_incidents = fetch_available_incidents()
+scenario_options = ["Manual incident"] + [
+    _scenario_label(incident) for incident in available_incidents
+]
+
+selected_scenario = st.selectbox(
+    "Incident Scenario",
+    options=scenario_options
 )
+
+selected_incident = None
+if selected_scenario != "Manual incident":
+    selected_incident = available_incidents[scenario_options.index(selected_scenario) - 1]
+
+if selected_incident:
+    application_name = selected_incident["application_name"]
+    default_summary = selected_incident["summary"]
+
+    incident_col1, incident_col2, incident_col3 = st.columns(3)
+    with incident_col1:
+        st.metric("Severity", selected_incident["severity"])
+    with incident_col2:
+        st.metric("Environment", selected_incident["environment"])
+    with incident_col3:
+        st.metric("Source", selected_incident["source"])
+else:
+    application_name = st.selectbox(
+        "Application",
+        options=[
+            "claims-api",
+            "public-website",
+            "auth-service",
+            "payment-api",
+            "migration-validator",
+            "k8s-worker-service",
+        ]
+    )
+    default_summary = "The claims-api deployment failed during post-deployment validation."
 
 incident_summary = st.text_area(
     "Incident Summary",
-    value="The claims-api deployment failed during post-deployment validation."
+    value=default_summary,
+    key=f"incident_summary_{selected_incident['incident_id'] if selected_incident else application_name}"
 )
 
 if st.button("Analyze Incident"):
@@ -167,9 +221,12 @@ if st.button("Analyze Incident"):
 
     try:
         with st.spinner("Agents are analyzing the incident..."):
-            response = requests.post(API_URL, json=payload, timeout=30)
+            response = requests.post(ANALYZE_URL, json=payload, timeout=30)
     except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
         render_backend_unreachable_error()
+        st.stop()
+    except requests.exceptions.RequestException as exc:
+        st.error(f"Incident analysis request failed: {exc}")
         st.stop()
 
     if response.status_code == 200:

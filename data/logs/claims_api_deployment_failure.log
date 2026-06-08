@@ -1,0 +1,9 @@
+2026-06-06 10:14:22 INFO Starting deployment for claims-api
+2026-06-06 10:14:31 INFO Pulling artifact claims-api-build-1042.zip
+2026-06-06 10:14:49 INFO Updating Lambda function claims-api-test
+2026-06-06 10:14:58 INFO Running post-deployment validation
+2026-06-06 10:15:02 ERROR Health check failed
+2026-06-06 10:15:02 ERROR Connection timeout to claims-sql-test:1521
+2026-06-06 10:15:03 ERROR Deployment validation failed
+2026-06-06 10:15:05 INFO Rollback initiated
+2026-06-06 10:15:30 INFO Rollback completed successfully

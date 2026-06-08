@@ -1,0 +1,10 @@
+{
+  "incident_id": "INC-2026-0006",
+  "application_name": "k8s-worker-service",
+  "environment": "test",
+  "summary": "The k8s-worker-service pod is in CrashLoopBackOff because queue connectivity is failing and readiness probes are not passing.",
+  "reported_by": "Platform Engineering",
+  "severity": "High",
+  "timestamp": "2026-06-06T15:09:29Z",
+  "source": "Kubernetes"
+}

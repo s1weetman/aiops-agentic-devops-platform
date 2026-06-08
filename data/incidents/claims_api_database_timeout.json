@@ -1,0 +1,10 @@
+{
+  "incident_id": "INC-2026-0001",
+  "application_name": "claims-api",
+  "environment": "test",
+  "summary": "The claims-api deployment failed during post-deployment validation because the health check timed out connecting to the claims database.",
+  "reported_by": "Platform Engineering",
+  "severity": "High",
+  "timestamp": "2026-06-06T10:15:03Z",
+  "source": "ServiceNow"
+}

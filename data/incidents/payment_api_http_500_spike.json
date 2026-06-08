@@ -1,0 +1,10 @@
+{
+  "incident_id": "INC-2026-0004",
+  "application_name": "payment-api",
+  "environment": "test",
+  "summary": "The payment-api is showing an HTTP 500 spike during payment authorization with database deadlock and gateway timeout errors.",
+  "reported_by": "Payments Engineering",
+  "severity": "Critical",
+  "timestamp": "2026-06-06T13:25:10Z",
+  "source": "Splunk"
+}

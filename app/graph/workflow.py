@@ -189,13 +189,14 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
         )
     )
 
-    log_analysis = analyze_deployment_logs()
+    log_analysis = analyze_deployment_logs(application_name=application_name)
     log_decision = decide_after_log_analysis(log_analysis, context_summary)
     workflow_decisions.append(log_decision)
     timeout_evidence = [
         line for line in log_analysis["evidence"]
         if "timeout" in line.lower()
     ]
+    log_evidence = timeout_evidence or log_analysis["evidence"]
     trace_steps.append(
         AgentStepRecord(
             agent_name="Log Analysis Agent",
@@ -214,8 +215,8 @@ def run_incident_workflow(application_name: str, incident_summary: str) -> dict:
             evidence_found=[
                 EvidenceRecord(
                     source=log_analysis["log_file"],
-                    summary="Connection timeout evidence found in deployment logs.",
-                    details=timeout_evidence or log_analysis["evidence"]
+                    summary=f"{log_analysis['likely_cause']} evidence found in logs.",
+                    details=log_evidence
                 )
             ],
             decision_summary=(

@@ -1,0 +1,5 @@
+2026-06-06 12:18:05 INFO Starting auth-service readiness validation
+2026-06-06 12:18:12 ERROR TLS handshake failed when connecting to oauth-provider
+2026-06-06 12:18:12 ERROR Certificate expired for oauth-provider chain
+2026-06-06 12:18:13 FAILED OAuth provider connection validation failed
+2026-06-06 12:18:14 INFO Marking auth-service deployment as unhealthy

@@ -1,0 +1,6 @@
+2026-06-06 11:02:10 INFO GitHub Actions job started for public-website
+2026-06-06 11:02:18 INFO npm ci started
+2026-06-06 11:02:44 WARN Dependency resolution warning for @angular-devkit/build-angular
+2026-06-06 11:03:12 ERROR Angular build failed
+2026-06-06 11:03:12 ERROR Missing environment configuration: CONTENT_API_URL
+2026-06-06 11:03:13 FAILED Build artifact was not produced

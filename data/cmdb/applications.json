@@ -49,7 +49,8 @@
       "network_ports": [
         443
       ],
-      "artifact": "public-website-build-2201.zip"
+      "artifact": "public-website-build-2201.zip",
+      "content_api": "content-api-test"
     },
     "owners": {
       "application": "Web Engineering",
@@ -60,6 +61,122 @@
       "NPM package versions must be restored from approved artifact feed",
       "Angular build must use correct environment configuration",
       "Backend content API must be reachable over HTTPS"
+    ]
+  },
+  "auth-service": {
+    "application_name": "auth-service",
+    "environment": "test",
+    "platform": "Kubernetes",
+    "runtime": "Java 17 / Spring Boot",
+    "business_function": "Authentication and OAuth token validation",
+    "dependencies": {
+      "database": "identity-db-test",
+      "external_services": [
+        "oauth-provider"
+      ],
+      "secrets": [
+        "auth-service-tls-cert",
+        "oauth-provider-client-secret"
+      ],
+      "network_ports": [
+        443,
+        8443
+      ],
+      "kubernetes_namespace": "identity-test"
+    },
+    "owners": {
+      "application": "Identity Engineering",
+      "infrastructure": "Platform Engineering",
+      "security": "Cybersecurity"
+    },
+    "risk_notes": [
+      "TLS certificates must be renewed before expiration",
+      "OAuth provider trust chain must match mounted certificate bundle",
+      "Certificate updates require security approval"
+    ]
+  },
+  "payment-api": {
+    "application_name": "payment-api",
+    "environment": "test",
+    "platform": "Kubernetes",
+    "runtime": ".NET 8",
+    "business_function": "Payment authorization and settlement API",
+    "dependencies": {
+      "database": "payment-sql-test",
+      "external_services": [
+        "payment-gateway"
+      ],
+      "network_ports": [
+        443,
+        1433
+      ],
+      "kubernetes_namespace": "payments-test"
+    },
+    "owners": {
+      "application": "Payments Engineering",
+      "infrastructure": "Platform Engineering",
+      "security": "Cybersecurity"
+    },
+    "risk_notes": [
+      "HTTP 500 spikes may indicate dependency instability",
+      "Payment gateway changes require incident communications",
+      "Database deadlocks should be reviewed before retrying failed authorizations"
+    ]
+  },
+  "migration-validator": {
+    "application_name": "migration-validator",
+    "environment": "test",
+    "platform": "Hybrid VM / IIS",
+    "runtime": "Windows Server / IIS",
+    "business_function": "Pre-migration validation for legacy application cutover",
+    "dependencies": {
+      "database": "migration-db-test",
+      "vip": "legacy-app-vip",
+      "dns_alias": "legacy-validation-test.example.com",
+      "network_ports": [
+        443,
+        1433
+      ]
+    },
+    "owners": {
+      "application": "Migration Factory",
+      "infrastructure": "Network Engineering",
+      "security": "Cybersecurity"
+    },
+    "risk_notes": [
+      "DNS and firewall validation must complete before cutover",
+      "Firewall rule changes require network approval",
+      "Unexpected VIP targets can invalidate migration test results"
+    ]
+  },
+  "k8s-worker-service": {
+    "application_name": "k8s-worker-service",
+    "environment": "test",
+    "platform": "Kubernetes",
+    "runtime": "Python worker",
+    "business_function": "Asynchronous claim document processing",
+    "dependencies": {
+      "cache": "redis-cache",
+      "message_queue": "message-queue",
+      "secrets": [
+        "worker-queue-connection",
+        "redis-cache-password"
+      ],
+      "network_ports": [
+        6379,
+        5672
+      ],
+      "kubernetes_namespace": "workers-test"
+    },
+    "owners": {
+      "application": "Claims Platform",
+      "infrastructure": "Platform Engineering",
+      "security": "Cybersecurity"
+    },
+    "risk_notes": [
+      "Crash loops can create message backlog",
+      "Queue connection settings are loaded from Kubernetes secrets",
+      "Readiness probe failures should be checked before scaling workers"
     ]
   }
 }

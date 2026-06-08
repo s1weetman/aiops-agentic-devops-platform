@@ -1,0 +1,10 @@
+{
+  "incident_id": "INC-2026-0003",
+  "application_name": "auth-service",
+  "environment": "test",
+  "summary": "The auth-service readiness check failed because TLS handshakes to the OAuth provider report an expired certificate.",
+  "reported_by": "Identity Engineering",
+  "severity": "High",
+  "timestamp": "2026-06-06T12:18:14Z",
+  "source": "Datadog"
+}
